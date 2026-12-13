@@ -2,17 +2,17 @@
 
 Academic financial-data project preparing and transforming daily Brent crude spot prices, USD/INR reference exchange rates, and Nifty 50 / Nifty 500 Total Returns Indices (TRI) for correlation analysis in Python and Streamlit.
 
-- **Study Period:** `2016-04-01` to `2026-03-31` *(effective matched window: `2016-04-04` to `2026-03-30`; latest NSE observation: `2026-03-30`)*
+- **Study Period:** 01 Apr 2016 to 31 Mar 2026 *(matched window: `2016-04-04` to `2026-03-30`; latest NSE close: 30 Mar 2026)*
 - **Compiled Price Dataset:** [`data/processed/crude_rupee_nifty_compiled.csv`](data/processed/crude_rupee_nifty_compiled.csv) (`2,367` matched rows × `8` columns)
 - **Return Datasets:** `daily_returns.csv` (`2,265` rows), `weekly_returns.csv` (`520` rows), `monthly_returns.csv` (`119` rows), `annual_returns.csv` (`9` Indian FY rows) in `data/processed/`
-- **Analysis & Insight Deliverables:** `14` CSV tables (`reports/analysis/*.csv`) plus the executive brief [`reports/analysis/one_page_insight_brief.md`](reports/analysis/one_page_insight_brief.md)
-- **Documentation:** [`docs/data_consolidation_methodology.md`](docs/data_consolidation_methodology.md) | [`docs/return_construction_methodology.md`](docs/return_construction_methodology.md) | [`docs/analysis_methodology.md`](docs/analysis_methodology.md) | [`docs/data_dictionary.md`](docs/data_dictionary.md) | [`docs/event_research_plan.md`](docs/event_research_plan.md) | [`docs/ai_usage_note.md`](docs/ai_usage_note.md)
+- **Analysis & Insight Deliverables:** `14` CSV tables (`reports/analysis/*.csv`), executive brief [`reports/analysis/one_page_insight_brief.md`](reports/analysis/one_page_insight_brief.md), and the interactive Streamlit dashboard ([`dashboard/README.md`](dashboard/README.md))
+- **Documentation & Audits:** [`docs/data_consolidation_methodology.md`](docs/data_consolidation_methodology.md) | [`docs/return_construction_methodology.md`](docs/return_construction_methodology.md) | [`docs/analysis_methodology.md`](docs/analysis_methodology.md) | [`docs/data_dictionary.md`](docs/data_dictionary.md) | [`docs/event_research_plan.md`](docs/event_research_plan.md) | [`docs/ai_usage_note.md`](docs/ai_usage_note.md) | [`reports/final_submission_audit.md`](reports/final_submission_audit.md) | [`reports/documentation_quality_audit.md`](reports/documentation_quality_audit.md)
 
 ### Main Analytical Questions
 1. How do Brent crude (USD and INR) and USD/INR returns correlate with Nifty 50 TRI and Nifty 500 TRI across daily, weekly, monthly, and Indian financial-year horizons?
-2. How stable are those co-movements over time in strictly session-continuous rolling windows (`60`- and `180`-session spans)?
-3. Do daily crude or USD/INR movements exhibit leading cross-correlations (`1`–`20` NSE sessions) ahead of Indian equity returns, or are relationships primarily contemporaneous?
-4. Do equity correlations differ across rising/falling crude, weakening/strengthening rupee, and high/low volatility market regimes once serial dependence is accounted for?
+2. How stable are those relationships over time in continuous `60`- and `180`-session rolling windows?
+3. Do daily crude or USD/INR moves happen before Indian stock returns (`1`–`20` trading sessions ahead), or during the same session?
+4. Do equity correlations differ across rising/falling crude, weaker/stronger rupee, and high/low volatility market conditions once clustering across days is accounted for?
 5. How sensitive are Nifty 50 and Nifty 500 returns to Brent crude priced in USD versus INR, and how does USD/INR affect that comparison?
 
 ---
@@ -47,7 +47,7 @@ crude-rupee-nifty-dashboard/
 ├── reports/
 │   ├── data_quality/         # Coverage, calendar, outlier, gap, and validation CSVs (13 CSVs)
 │   ├── analysis/             # Correlation, rolling, lead-lag, regime, OLS, event CSVs (14) + insight brief
-│   └── final_submission_*    # Final submission, documentation, and dashboard validation reports
+│   └── *.md & *.csv          # Submission, documentation QA, and dashboard validation reports
 ├── docs/                     # Consolidation, return, analysis, AI usage docs & data dictionary
 ├── requirements.txt          # Pinned Python dependencies
 ├── README.md
@@ -92,7 +92,7 @@ Run from the repository root using `.venv`:
 
 ### Interactive Streamlit Dashboard
 
-See [`dashboard/README.md`](dashboard/README.md) and [`reports/dashboard_validation.md`](reports/dashboard_validation.md). Run from the repository root:
+See [`dashboard/README.md`](dashboard/README.md), [`reports/dashboard_validation.md`](reports/dashboard_validation.md), and [`reports/dashboard_usability_review.md`](reports/dashboard_usability_review.md). Run from the repository root:
 
 ```powershell
 # Optional if Streamlit & Plotly are not yet installed in .venv:

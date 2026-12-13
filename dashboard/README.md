@@ -1,6 +1,6 @@
 # Crude, Rupee & Nifty — Investment Risk Monitor (Streamlit)
 
-Interactive dashboard presenting the validated 10-year research findings (`1 April 2016 – 31 March 2026`, latest matched NSE close `30 March 2026`) on Brent crude oil, USD/INR exchange rates, Nifty 50 TRI, and Nifty 500 TRI.
+Interactive dashboard presenting the validated 10-year research findings (01 Apr 2016 – 31 Mar 2026; latest matched NSE close: 30 Mar 2026) on Brent crude oil, USD/INR exchange rates, Nifty 50 TRI, and Nifty 500 TRI.
 
 Designed so non-technical readers, faculty reviewers, and investment committee members can grasp key conclusions in plain English first, while statistical outputs remain inspectable on demand.
 

@@ -38,11 +38,11 @@
 - Evaluated across six core pairs (`Brent USD`, `Brent INR`, and `USD/INR` against `Nifty 50 TRI` and `Nifty 500 TRI`), recorded by ending `nse_session_index` and `date`.
 
 ### C. Lead-Lag Cross-Correlations
-- **Convention:** $\text{Corr}(r_{X,t}, r_{\text{Equity}, t+k})$ evaluated by mapping `daily_returns.csv` onto the true NSE session grid (`nse_session_index` `0..2476`) so lag `k` shifts by exact NSE trading sessions (`k > 0`: explanatory series leads equity; `k = 0`: contemporaneous; `k < 0`: supplementary equity-first diagnostic).
+- **Convention:** $\text{Corr}(r_{X,t}, r_{\text{Equity}, t+k})$ evaluated by mapping `daily_returns.csv` onto the true NSE session grid (`nse_session_index` `0..2476`) so lag `k` shifts by exact NSE trading sessions (`k > 0`: explanatory series leads equity; `k = 0`: same-session movement; `k < 0`: supplementary equity-first check).
 - Covers `k = 0..+20` (primary assignment requirement) plus `k = -20..-1` (supplementary diagnostic), reporting `n_pairs` (`2,054`–`2,265`; e.g., `2,265` at `k=0`, `2,164` at `k=+1`, `2,056` at `k=+20`), Pearson $r$, 95% CI, $p$-value, direction, and peak `|r|` indicators. Missing NSE sessions remain `NaN` so lags never jump across holiday gaps.
 
-### D. Backward-Looking Market Regimes (Zero Look-Ahead Bias)
-All regimes for date `t` are classified strictly using pre-`t` data (`[t-20..t-1]`):
+### D. Backward-Looking Market Regimes (No Future Look-Ahead)
+All regimes for date `t` are classified using only pre-`t` data (`[t-20..t-1]`):
 - **Crude Regimes:** Cumulative sum of preceding 20 `brent_usd_log_return` values (`> 0` Rising Crude, `n=1,191`; `< 0` Falling Crude, `n=1,054`; `20` initial rows `Unclassified`).
 - **Rupee Regimes:** Cumulative sum of preceding 20 `usdinr_log_return` values (`> 0` Rupee Weakening, `n=1,346`; `< 0` Rupee Strengthening, `n=899`; `20` initial rows `Unclassified`).
 - **Volatility Regimes:** Annualized 20-session Nifty 50 realised volatility (`std(ddof=1) * sqrt(252)` over `[t-20..t-1]`) compared against the strictly prior expanding historical median (requiring `>= 20` prior 20-session windows; `High Volatility` `n=1,076`, `Low Volatility` `n=1,149`, `40` initial rows `Unclassified`).
@@ -52,7 +52,7 @@ All regimes for date `t` are classified strictly using pre-`t` data (`[t-20..t-1
 - **Primary Bivariate OLS (`M1`–`M4`, `n=2,265`):** `Equity_Return = alpha + beta * Crude_Return + error` for `Nifty 50` and `Nifty 500` against `Brent USD` (`M1`, `M3`) and `Brent INR` (`M2`, `M4`).
 - **Supplementary Multivariate Decomposition (`M5`–`M6`):** `Equity_Return = alpha + beta1 * Brent_USD_Return + beta2 * USDINR_Return + error`. Because `brent_inr_log_return = brent_usd_log_return + usdinr_log_return` identically, `Brent INR` cannot enter simultaneously with both components.
 - **Sample Continuity & Complete-Case Parity:** All six OLS models (`M1`–`M6`) are estimated on the exact same `n = 2,265` unit-gap single-session daily return observations (`2016-04-05` to `2026-03-30`, excluding `1` initial anchor + `101` multi-session intervals). Row-ordered residual serial correlation diagnostics (Durbin-Watson, Ljung-Box $Q(10)$) and Newey-West HAC SEs operate over ordered valid daily-return rows without inserting synthetic gap rows.
-- **Robust Inference & Diagnostics:** Daily financial return residuals reject normality (Jarque-Bera `p < 1e-6`, excess kurtosis `18`–`23`), homoskedasticity (Breusch-Pagan `p < 1e-6`), and zero autocorrelation (Ljung-Box Q(10) `p <= 0.0103`), so conventional OLS SEs, HC3 heteroskedasticity-robust SEs, and Newey-West HAC (`maxlags=5`) SEs are all reported.
+- **Robust Inference & Diagnostics:** Daily financial return residuals fail tests for normal distribution (Jarque-Bera `p < 1e-6`, excess kurtosis `18.4`–`22.8`), constant variance across time / heteroskedasticity (Breusch-Pagan `p < 1e-6`), and zero autocorrelation (Ljung-Box Q(10) `p <= 0.0103`), so conventional OLS SEs, HC3 (volatility-adjusted) SEs, and Newey-West HAC (`maxlags=5`, clustering-adjusted) SEs are all reported.
 
 ---
 

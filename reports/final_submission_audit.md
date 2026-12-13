@@ -1,14 +1,14 @@
 # Final Project-Wide Audit & Submission Readiness Report
 
 **Project:** Crude, Rupee and Nifty Correlation Dashboard  
-**Audit Date:** 14 December 2026 | **Agreed Study Horizon:** `2016-04-01` to `2026-03-31` *(latest NSE date: `2026-03-30`)*  
+**Audit Date:** 14 Dec 2026 | **Agreed Study Horizon:** `2016-04-01` to `2026-03-31` *(latest NSE date: `2026-03-30`)*  
 **Verdict:** **READY FOR SUBMISSION**
 
 ---
 
 ## 1. Executive Verdict
 
-The analytical, data-engineering, documentation, and verification pipeline for the **Crude, Rupee and Nifty Correlation Dashboard** is complete, internally consistent, and cleanly reproducible from unmodified raw sources. All five core analytical questions, all five methodological stages (Compile/Align, Transform, Analyse, AI-Assisted Context, Communicate), and all expected deliverables satisfy project standards. Remaining gaps—most notably **zero valid `180`-session rolling windows**, **`72` discontinuous `60`-session windows**, **a `9`-observation annual sample**, and **no Streamlit dashboard code** (explicitly deferred outside scope)—are empirical data properties or agreed scope boundaries that are transparently disclosed rather than concealed. Minor documentation staleness identified during this audit (`11` vs. `14` analysis CSV counts in [`README.md`](../README.md), `17/17` vs. `28/28` verifier counts in two Day 2–3 methodology docs, and omission of Day 5 CSVs in [`docs/data_dictionary.md`](../docs/data_dictionary.md)) was corrected without modifying any raw, interim, return, or validated analysis CSV.
+The analytical, data-engineering, documentation, dashboard, and verification pipeline for the **Crude, Rupee and Nifty Correlation Dashboard** is complete, internally consistent, and cleanly reproducible from unmodified raw sources. All five core analytical questions, all five methodological stages (Compile/Align, Transform, Analyse, AI-Assisted Context, Communicate), the interactive Streamlit dashboard (`dashboard/`), and all expected deliverables satisfy project standards. Remaining empirical boundaries—most notably **zero valid `180`-session rolling windows**, **`72` discontinuous `60`-session windows**, and **a `9`-observation annual sample**—are transparently disclosed rather than concealed.
 
 ---
 
@@ -64,7 +64,7 @@ The brief accurately informs the committee that: (i) USD/INR depreciation correl
 
 ## 8. Expected Deliverables Checklist
 
-See [`reports/final_submission_checklist.csv`](final_submission_checklist.csv) for full row-level status, paths, limitations, and actions across `18` structured assignment requirements. Key repository deliverables verified present: `23` unmodified raw files, compiled price CSV + `4` return CSVs, `7` interim CSVs, `13` data-quality CSVs, `14` analysis CSVs, `7` executed notebooks, `5` `src/` modules, `6` `docs/*.md` guides, [`README.md`](../README.md), [`one_page_insight_brief.md`](analysis/one_page_insight_brief.md), and empty `dashboard/` reserved for next phase.
+See [`reports/final_submission_checklist.csv`](final_submission_checklist.csv) for row-level status, paths, limitations, and actions across `18` structured assignment requirements. Key repository deliverables verified present: `23` unmodified raw files, compiled price CSV + `4` return CSVs, `7` interim CSVs, `13` data-quality CSVs, `14` analysis CSVs, `7` executed notebooks, `5` `src/` modules, `6` `docs/*.md` guides, [`README.md`](../README.md), [`one_page_insight_brief.md`](analysis/one_page_insight_brief.md), and the interactive Streamlit dashboard ([`dashboard/README.md`](../dashboard/README.md)).
 
 ---
 
@@ -106,6 +106,6 @@ SHA-256 hashes captured across all **63 baseline files** (`23` `data/raw/`, `7` 
 3. **Non-causal association & asynchronous markets:** Correlations, OLS betas, and historical events contextualize co-movement without proving causation, and `brent_inr` combines asynchronous intraday benchmarks.
 
 ### Changes Required Before Submission
-**None.** All minor documentation cross-references identified during the audit were updated and verified cleanly; `dashboard/` remains untouched pending future Streamlit development.
+**None.** All deliverables—including the Streamlit dashboard (`dashboard/`), plain-English usability review ([`dashboard_usability_review.md`](dashboard_usability_review.md)), and cross-document audit checks—are complete and verified against unmodified baseline datasets (`62/62` data/CSV hashes unchanged; `28/28` clean-room CSVs verified).
 
 **Final Verdict:** **READY FOR SUBMISSION**
