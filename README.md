@@ -1,25 +1,25 @@
 # Crude, Rupee and Nifty Correlation Dashboard
 
-Academic financial-data project analyzing relationships between Brent crude oil spot prices, USD/INR reference exchange rates, and Nifty 50 / Nifty 500 Total Returns Indices (TRI) using Python and Streamlit.
+Academic financial-data project preparing and transforming daily Brent crude spot prices, USD/INR reference exchange rates, and Nifty 50 / Nifty 500 Total Returns Indices (TRI) for correlation analysis in Python and Streamlit.
 
-- **Study Period:** `2016-04-01` to `2026-03-31` (effective matched window: `2016-04-04` to `2026-03-30`; latest NSE observation: `2026-03-30`)
-- **Primary Compiled Dataset:** [`data/processed/crude_rupee_nifty_compiled.csv`](data/processed/crude_rupee_nifty_compiled.csv) (`2,367` matched rows × `8` columns)
-- **Methodology:** [`docs/data_consolidation_methodology.md`](docs/data_consolidation_methodology.md)
-- **Data Dictionary:** [`docs/data_dictionary.md`](docs/data_dictionary.md)
+- **Study Period:** `2016-04-01` to `2026-03-31` *(effective matched window: `2016-04-04` to `2026-03-30`; latest NSE observation: `2026-03-30`)*
+- **Compiled Price Dataset:** [`data/processed/crude_rupee_nifty_compiled.csv`](data/processed/crude_rupee_nifty_compiled.csv) (`2,367` matched rows × `8` columns)
+- **Return Datasets:** `daily_returns.csv` (`2,265` rows), `weekly_returns.csv` (`520` rows), `monthly_returns.csv` (`119` rows), `annual_returns.csv` (`9` Indian FY rows) in `data/processed/`
+- **Documentation:** [`docs/data_consolidation_methodology.md`](docs/data_consolidation_methodology.md) | [`docs/return_construction_methodology.md`](docs/return_construction_methodology.md) | [`docs/data_dictionary.md`](docs/data_dictionary.md)
 
 ---
 
 ## 1. Financial Series & Public Data Sources
 
-| Series | Unit / Measure | Raw Source Files (`data/raw/`) | Cleaned Study Rows |
-|---|---|---|---:|
-| **Brent Crude (`brent_usd`)** | USD per barrel | EIA Europe Brent Spot Price FOB (`RBRTEd.xls`, `Data 1`) | 2,539 |
-| **USD/INR (`usdinr`)** | INR per 1 USD | RBI (`BankWise.xls`, primary) + FBIL (`Reference Rates.csv`, bridge) | 2,416 (`1,509` RBI + `907` FBIL) |
-| **Nifty 50 (`nifty50_tri`)** | Index points (TRI, not NTRI) | NSE Indices (`nifty50/NIFTY 50_Historical_TR_01042016to31032017.csv` … `2025to2026.csv`, 10 files) | 2,477 |
-| **Nifty 500 (`nifty500_tri`)** | Index points (TRI, not NTRI) | NSE Indices (`nifty500/NIFTY 500_Historical_TR_01042016to31032017.csv` … `2025to2026.csv`, 10 files) | 2,477 |
-| **Brent in INR (`brent_inr`)** | INR per barrel | Derived: `brent_usd * usdinr` (on matched dates) | 2,367 |
+| Series | Unit / Measure | Raw Source Files (`data/raw/`) | Cleaned Rows | Matched Rows |
+|---|---|---|---:|---:|
+| **Brent Crude (`brent_usd`)** | USD per barrel | U.S. EIA — Europe Brent Spot Price FOB (`RBRTEd.xls`, `Data 1`) | 2,539 | 2,367 |
+| **USD/INR (`usdinr`)** | INR per 1 USD | RBI (`BankWise.xls`, primary) + FBIL (`Reference Rates.csv`, bridge) | 2,416 (`1,509` + `907`) | 2,367 (`1,476` + `891`) |
+| **Nifty 50 (`nifty50_tri`)** | Index points (TRI, not NTRI) | NSE Indices (`https://www.niftyindices.com/reports/historical-data`, `nifty50/*.csv`, 10 files) | 2,477 | 2,367 |
+| **Nifty 500 (`nifty500_tri`)** | Index points (TRI, not NTRI) | NSE Indices (`https://www.niftyindices.com/reports/historical-data`, `nifty500/*.csv`, 10 files) | 2,477 | 2,367 |
+| **Brent in INR (`brent_inr`)** | INR per barrel | Derived proxy: `brent_usd * usdinr` | — | 2,367 |
 
-All `23` files in `data/raw/` are strictly read-only. Source URLs, download constraints (NSE's 365-day query limit), and schema details are documented in [`docs/data_consolidation_methodology.md`](docs/data_consolidation_methodology.md) and [`docs/data_dictionary.md`](docs/data_dictionary.md).
+All `23` files inside `data/raw/` are strictly read-only.
 
 ---
 
@@ -30,14 +30,14 @@ crude-rupee-nifty-dashboard/
 │
 ├── data/
 │   ├── raw/                  # Unmodified downloaded source files (23 files)
-│   ├── interim/              # Cleaned per-source CSVs, NSE calendar, matched prices
-│   └── processed/            # Final compiled dataset (crude_rupee_nifty_compiled.csv)
+│   ├── interim/              # Cleaned per-source CSVs, NSE calendar, matched prices (7 CSVs)
+│   └── processed/            # Compiled price dataset + 4 log-return CSVs (5 CSVs)
 │
-├── notebooks/                # Audit and consolidation notebooks (01 through 05)
-├── src/                      # Reusable loading, consolidation, and verification modules
-├── dashboard/                # Reserved for Streamlit dashboard (Day 3+)
-├── reports/data_quality/     # Audit CSV reports (coverage, gaps, outliers, validation)
-├── docs/                     # Consolidation methodology and data dictionary
+├── notebooks/                # Audit, consolidation, and return notebooks (01 through 06)
+├── src/                      # Reusable raw readers, pipelines, and reproducibility verifier
+├── dashboard/                # Empty placeholder reserved for upcoming Streamlit dashboard
+├── reports/data_quality/     # Coverage, calendar, outlier, gap, and validation CSVs (13 CSVs)
+├── docs/                     # Consolidation methodology, return methodology, data dictionary
 ├── requirements.txt          # Pinned Python dependencies
 ├── README.md
 └── .gitignore
@@ -60,34 +60,38 @@ To deactivate later: `deactivate`.
 
 ---
 
-## 4. Reproducing the Compiled Dataset
+## 4. Reproducing All Compiled & Return Datasets
 
 ### Option A — Production Python Pipeline (Recommended)
-Run from the repository root with `.venv` activated:
+Run from the repository root using `.venv`:
 
 ```powershell
-# Rebuild all interim CSVs, data/processed/crude_rupee_nifty_compiled.csv, and validation reports
-python -m src.build_dataset
+# 1. Rebuild interim datasets, data/processed/crude_rupee_nifty_compiled.csv, and consolidation reports
+.\.venv\Scripts\python.exe -m src.build_dataset
 
-# Run clean-room reproducibility & acceptance checks (rebuilds into a temp dir and verifies exact equality)
-python -m src.verify_reproducibility
+# 2. Rebuild daily, weekly, monthly, and annual log-return CSVs and return summaries
+.\.venv\Scripts\python.exe -m src.build_returns
+
+# 3. Run clean-room end-to-end reproducibility & acceptance checks (verifies 17/17 CSVs)
+.\.venv\Scripts\python.exe -m src.verify_reproducibility
 ```
 
-### Option B — Step-by-Step Audit & Consolidation Notebooks
-Execute the notebooks in chronological order from the repository root (or inside `notebooks/`):
+### Option B — Step-by-Step Audit & Transformation Notebooks
+Run notebooks in chronological order from the repository root:
 
-1. `notebooks/01_data_quality_audit.ipynb` — Initial structural, type, duplicate, and date inspection.
-2. `notebooks/02_fx_date_coverage_audit.ipynb` — RBI vs. FBIL USD/INR coverage, `400`-date exact overlap, and `2018–2022` bridge audit.
-3. `notebooks/03_cross_source_calendar_audit.ipynb` — Cross-market calendar alignment, holiday mismatches, and `10` NSE weekend sessions.
-4. `notebooks/04_final_validation_outlier_audit.ipynb` — Final pre-cleaning assertions and `3 × IQR` daily log-return outlier screening (`99` flagged observations retained).
-5. `notebooks/05_source_cleaning_and_price_consolidation.ipynb` — Executes `src.load_raw` and `src.build_dataset` to generate interim datasets, `data/processed/crude_rupee_nifty_compiled.csv`, and consolidation reports.
+1. [`notebooks/01_data_quality_audit.ipynb`](notebooks/01_data_quality_audit.ipynb) — Initial structure, types, duplicates, and date inspection.
+2. [`notebooks/02_fx_date_coverage_audit.ipynb`](notebooks/02_fx_date_coverage_audit.ipynb) — RBI vs. FBIL coverage, `400`-date exact overlap, and `2018–2022` gap bridge.
+3. [`notebooks/03_cross_source_calendar_audit.ipynb`](notebooks/03_cross_source_calendar_audit.ipynb) — Cross-market calendar mismatches and `10` NSE weekend sessions.
+4. [`notebooks/04_final_validation_outlier_audit.ipynb`](notebooks/04_final_validation_outlier_audit.ipynb) — Pre-cleaning assertions and `3 × IQR` daily log-return screening (`99` statistical flags retained).
+5. [`notebooks/05_source_cleaning_and_price_consolidation.ipynb`](notebooks/05_source_cleaning_and_price_consolidation.ipynb) — Runs `src.build_dataset` to generate interim datasets and `crude_rupee_nifty_compiled.csv`.
+6. [`notebooks/06_return_construction.ipynb`](notebooks/06_return_construction.ipynb) — Demonstrates `src.build_returns` for daily, weekly (`W-FRI`), monthly (`M`), and Indian FY annual (`Y-MAR`) log returns.
 
 ---
 
-## 5. Key Limitations Summary
+## 5. Key Methodological Boundaries & Limitations
 
-- **Strict inner join (`2,367` rows):** Excludes dates missing any of the four original series (`172` Brent dates, `49` FX dates, and `110` NSE sessions). No forward-filling or interpolation is used.
-- **Effective start date (`2016-04-04`):** `2016-04-01` (NSE session `0`) lacks an RBI FX quote and is excluded from matched prices.
-- **Multi-session intervals (`101` gaps):** `93` consecutive matched intervals skip `1` NSE session (`nse_session_gap = 2`) and `8` skip `2` NSE sessions (`nse_session_gap = 3`); multi-session price changes must not be treated blindly as single-session returns.
-- **Intraday timing & derived `brent_inr`:** FBIL's `1:30 PM` IST fixing differs from NSE's `3:30 PM` IST close and European Brent spot assessment, making `brent_inr` an analytical proxy.
-- **Outliers intact:** All `99` `3 × IQR` statistical outlier observations flagged in `reports/data_quality/outlier_flags.csv` are retained unmodified.
+- **Equity index convention (`TRI`):** Uses the `Total Returns Index` (`TRI`) fields consistently for both Nifty 50 and Nifty 500 (`TRI >= NTRI` verified on 100% of rows), because TRI reflects dividends reinvested and represents equity total returns more appropriately than a price-only index.
+- **Strict inner join (`2,367` rows, no forward-filling):** Source-specific non-matched counts (`172` Brent, `49` FX, `110` NSE sessions) are source differences that can overlap and must not be summed as unique dates. The `110` absent NSE sessions consist of `1` leading session (`2016-04-01`, missing RBI FX) + `109` interior sessions (`10` valid special weekend NSE sessions + `99` weekday mismatches).
+- **Consecutive-session daily returns (`2,265` rows):** Excludes `1` base anchor row and `101` multi-session intervals (`nse_session_gap > 1`), which are logged in [`reports/data_quality/daily_excluded_multigap_intervals.csv`](reports/data_quality/daily_excluded_multigap_intervals.csv).
+- **Period-end & FY conventions:** Weekly (`W-FRI`) excludes the incomplete 1-observation trailing week (`2026-03-30`); annual (`Y-MAR`) uses `FY 2016-17` (`2017-03-31`) as the anchor and yields `9` returns (`FY 2017-18` through `FY 2025-26`, ending on actual observation `2026-03-30`).
+- **Derived `brent_inr` proxy & retained outliers:** `brent_inr` pairs `1:30 PM` IST FX with European Brent spot prices (not a synchronized domestic contract), and all `99` `3 × IQR` statistical outliers remain unmodified.

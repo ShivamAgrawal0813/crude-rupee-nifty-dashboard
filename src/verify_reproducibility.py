@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 from src.build_dataset import run_pipeline
+from src.build_returns import run_return_pipeline
 from src.load_raw import STUDY_END, STUDY_START, get_project_root
 
 
@@ -23,6 +24,15 @@ EXPECTED_OUTPUT_FILES = [
     "reports/data_quality/consolidation_summary.csv",
     "reports/data_quality/matched_dataset_session_gaps.csv",
     "reports/data_quality/activity_4_final_validation.csv",
+]
+
+EXPECTED_RETURN_FILES = [
+    "data/processed/daily_returns.csv",
+    "data/processed/weekly_returns.csv",
+    "data/processed/monthly_returns.csv",
+    "data/processed/annual_returns.csv",
+    "reports/data_quality/daily_excluded_multigap_intervals.csv",
+    "reports/data_quality/return_construction_summary.csv",
 ]
 
 EXPECTED_RAW_FILES = [
@@ -43,17 +53,18 @@ def verify_reproducibility() -> None:
         assert (root / rel).exists(), f"Missing required raw path: {rel}"
 
     # 2. Verify all expected outputs exist in workspace
-    for rel in EXPECTED_OUTPUT_FILES:
+    for rel in EXPECTED_OUTPUT_FILES + EXPECTED_RETURN_FILES:
         assert (root / rel).exists(), f"Missing workspace output: {rel}"
 
     # 3. Clean-room reproducibility run in temp directory
     with tempfile.TemporaryDirectory() as tmp:
         tmp_path = Path(tmp)
         run_pipeline(project_root=root, output_root=tmp_path)
+        run_return_pipeline(project_root=tmp_path, output_root=tmp_path)
 
-        for rel in EXPECTED_OUTPUT_FILES:
-            df_live = pd.read_csv(root / rel)
-            df_repro = pd.read_csv(tmp_path / rel)
+        for rel in EXPECTED_OUTPUT_FILES + EXPECTED_RETURN_FILES:
+            df_live = pd.read_csv(root / rel, dtype={"period": str, "prev_period": str})
+            df_repro = pd.read_csv(tmp_path / rel, dtype={"period": str, "prev_period": str})
             pd.testing.assert_frame_equal(df_live, df_repro, check_exact=False, rtol=1e-12, atol=1e-12)
 
     # 4. Validate compiled dataset acceptance assertions
@@ -85,11 +96,35 @@ def verify_reproducibility() -> None:
     mapped = compiled.merge(nse_cal, on="date", how="left", suffixes=("_c", "_cal"))
     assert (mapped["nse_session_index_c"] == mapped["nse_session_index_cal"]).all()
 
-    # 5. Verify documentation references existing files
-    for doc_rel in ["README.md", "docs/data_consolidation_methodology.md", "docs/data_dictionary.md"]:
+    # 5. Validate return outputs (Day 3 Activity 1 + Y-MAR annual adjustment)
+    daily_ret = pd.read_csv(root / "data/processed/daily_returns.csv", parse_dates=["date", "prev_date"])
+    weekly_ret = pd.read_csv(root / "data/processed/weekly_returns.csv", parse_dates=["date", "prev_date"])
+    monthly_ret = pd.read_csv(root / "data/processed/monthly_returns.csv", parse_dates=["date", "prev_date"])
+    annual_ret = pd.read_csv(
+        root / "data/processed/annual_returns.csv",
+        parse_dates=["date", "prev_date"],
+        dtype={"period": str, "prev_period": str},
+    )
+    assert len(daily_ret) == 2265 and (daily_ret["nse_session_gap"] == 1).all()
+    assert len(weekly_ret) == 520 and weekly_ret["date"].max() == pd.Timestamp("2026-03-27")
+    assert len(monthly_ret) == 119 and monthly_ret["date"].max() == pd.Timestamp("2026-03-30")
+    assert len(annual_ret) == 9
+    assert annual_ret["period"].tolist() == [f"FY {y}-{str(y + 1)[-2:]}" for y in range(2017, 2026)]
+    assert annual_ret["prev_period"].iloc[0] == "FY 2016-17"
+    assert annual_ret["prev_date"].iloc[0] == pd.Timestamp("2017-03-31")
+    assert annual_ret["date"].iloc[0] == pd.Timestamp("2018-03-28")
+    assert annual_ret["date"].iloc[-1] == pd.Timestamp("2026-03-30")
+
+    # 6. Verify documentation references existing files
+    for doc_rel in [
+        "README.md",
+        "docs/data_consolidation_methodology.md",
+        "docs/return_construction_methodology.md",
+        "docs/data_dictionary.md",
+    ]:
         assert (root / doc_rel).exists(), f"Missing documentation file: {doc_rel}"
 
-    print("ALL ACCEPTANCE & CLEAN-ROOM REPRODUCIBILITY CHECKS PASSED (11/11 CSVs matched identically).")
+    print("ALL ACCEPTANCE & CLEAN-ROOM REPRODUCIBILITY CHECKS PASSED (17/17 CSVs matched identically).")
 
 
 if __name__ == "__main__":
