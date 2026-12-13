@@ -3,7 +3,8 @@
 **Project:** Crude, Rupee and Nifty Correlation Dashboard  
 **Study Period:** `2016-04-01` to `2026-03-31` *(effective matched span: `2016-04-04` to `2026-03-30`; latest NSE date: `2026-03-30`)*  
 **Consolidation Methodology:** [`docs/data_consolidation_methodology.md`](data_consolidation_methodology.md)  
-**Return Methodology:** [`docs/return_construction_methodology.md`](return_construction_methodology.md)
+**Return Methodology:** [`docs/return_construction_methodology.md`](return_construction_methodology.md)  
+**Analysis Methodology:** [`docs/analysis_methodology.md`](analysis_methodology.md)
 
 > **Key Conventions**
 > - **Dates:** Stored as ISO `YYYY-MM-DD` strings in CSVs and parsed as `datetime64` in pandas.
@@ -36,6 +37,14 @@
 | `reports/data_quality/return_construction_summary.csv` | Return Construction Summary | 20 | 12 | `2016-04-05` to `2026-03-30` |
 | `reports/data_quality/final_validation_summary.csv` | Pre-Cleaning Raw Audit Summary | 5 | 18 | Raw & study window |
 | `reports/data_quality/fx_source_construction_audit.csv` | RBI + FBIL Bridge Audit | 1 | 11 | `2016-04-01` to `2026-03-31` |
+| `reports/analysis/*_correlation_matrix.csv` *(4 files)* | 5×5 Pearson Correlation Matrices | 5 | 6 | Daily, Weekly, Monthly, Annual |
+| `reports/analysis/correlation_sample_counts.csv` | Pairwise Correlations, CIs & Counts | 40 | 12 | All 4 return frequencies |
+| `reports/analysis/rolling_correlations.csv` | Session-Continuous 60/180 Rolling Corr. | 2,477 | 23 | `2016-04-01` to `2026-03-30` |
+| `reports/analysis/lead_lag_correlations.csv` | NSE-Session Lag Cross-Correlations | 246 | 18 | Lags `-20..+20`, 6 core pairs |
+| `reports/analysis/regime_classification.csv` | Daily Pre-`t` Regime Classifications | 2,265 | 14 | `2016-04-05` to `2026-03-30` |
+| `reports/analysis/regime_comparison.csv` | Regime Correlation & Bootstrap Tests | 18 | 29 | Crude, Rupee, Volatility regimes |
+| `reports/analysis/sensitivity_regression_results.csv` | OLS, HC3 & HAC Regression Estimates | 14 | 23 | Models `M1`–`M6` (`n = 2,265`) |
+| `reports/analysis/regression_diagnostics.csv` | Residual & Heteroskedasticity Tests | 6 | 21 | Models `M1`–`M6` (`n = 2,265`) |
 
 ---
 
@@ -130,7 +139,24 @@ Summarizes return counts, exclusions, and extremes for all 4 frequencies × 5 se
 
 ---
 
-## 6. Key Interpretation & Calendar Limitations
+## 6. Statistical Analysis Outputs (`reports/analysis/`)
+
+Generated deterministically by `src/analyse_returns.py` from `data/processed/*_returns.csv` and `nse_session_calendar.csv`:
+
+| File(s) | Key Fields | Unit / Type | Derivation & Scope Notes |
+|---|---|---|---|
+| `*_correlation_matrix.csv` *(4 files)* | `daily`, `weekly`, `monthly`, `annual` 5×5 matrices | `float64` (dimensionless) | Symmetric Pearson `r` across all 5 log-return series (`n = 2,265`, `520`, `119`, `9`). |
+| `correlation_sample_counts.csv` | `frequency`, `var_x`, `var_y`, `n_pairs`, `pearson_r`, `p_value`, `ci_95_low`, `ci_95_high`, `strength`, `small_sample_caution` | `str`, `int64`, `float64`, `bool` | Pairwise Fisher-$z$ 95% CIs and two-sided $t$-test $p$-values (`small_sample_caution=True` for `n=9` annual). |
+| `rolling_correlations.csv` | `nse_session_index`, `date`, `has_valid_daily_return`, `win{60,180}_start_*`, `win{60,180}_nse_session_span`, `win{60,180}_valid_obs`, `win{60,180}_is_valid`, `roll{60,180}_<pair>` | `int64`/`Int64`, date, `bool`, `float64` | Mapped to full `0..2476` NSE calendar; `min_periods == window` (`72` valid 60-session windows; `0` valid 180-session windows). |
+| `lead_lag_correlations.csv` | `pair_name`, `lag_k`, `lag_scope`, `lag_direction`, `n_pairs`, `pearson_r`, `p_value`, `ci_95_low`, `ci_95_high`, `is_max_abs_*` | `str`, `int64`, `float64`, `bool` | Exact session-index lag `Corr(r_X,t, r_Equity,t+k)` for `k = -20..+20` (`n_pairs = 2,054..2,265`). |
+| `regime_classification.csv` | `date`, `nse_session_index`, 5 returns, `crude_prev20_cum_log_return`, `crude_regime`, `rupee_prev20_cum_log_return`, `rupee_regime`, `nifty50_prev20_ann_vol`, `expanding_hist_median_vol`, `volatility_regime` | Date, `int64`, `float64`, `str` | Zero-look-ahead `[t-20..t-1]` classifications (`Unclassified` during initial 20/40 warm-up rows). |
+| `regime_comparison.csv` | `regime_dimension`, `pair_name`, `n_a`, `r_a`, `n_b`, `r_b`, `diff_r_a_minus_b`, `fisher_z_p_value`, `block_boot_ci_95_low`, `block_boot_ci_95_high`, `block_boot_p_value` | `str`, `int64`, `float64` | Compares regime correlations via Fisher-$z$ and 20-session moving-block bootstrap (`2,000` reps, `seed=42`). |
+| `sensitivity_regression_results.csv` | `model_id`, `model_type`, `specification`, `term`, `n_obs`, `r_squared`, `estimate`, `ols_se`, `hc3_se`, `hac_nw5_se`, `*_p_value`, `*_ci_95_*` | `str`, `int64`, `float64` | OLS regressions `M1`–`M4` (bivariate) and `M5`–`M6` (`Brent USD + USD/INR`), `n = 2,265` unit-gap rows. |
+| `regression_diagnostics.csv` | `model_id`, `f_stat`, `residual_skew`, `residual_excess_kurtosis`, `jarque_bera_*`, `durbin_watson_stat`, `ljung_box_q10*`, `breusch_pagan_*`, `diagnostic_notes` | `str`, `float64` | Residual normality, autocorrelation, and heteroskedasticity diagnostics for `M1`–`M6`. |
+
+---
+
+## 7. Key Interpretation & Calendar Limitations
 
 1. **Source-specific excluded-date counts (`2,367` matched rows):** Relative to the matched set, `consolidation_summary.csv` records `172` Brent-only/non-matched dates, `49` FX-only/non-matched dates, and `110` NSE sessions absent (`1` leading on `2016-04-01` + `109` interior: `10` valid special weekend NSE sessions + `99` weekday mismatches). Because source differences can overlap, `172`, `49`, and `110` must **not** be summed as unique dates.
 2. **No forward-filling:** Prevents synthetic zero-return days.

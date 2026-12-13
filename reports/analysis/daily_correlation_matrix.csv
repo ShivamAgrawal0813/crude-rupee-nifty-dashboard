@@ -1,0 +1,6 @@
+,brent_usd_log_return,usdinr_log_return,brent_inr_log_return,nifty50_tri_log_return,nifty500_tri_log_return
+brent_usd_log_return,1.0,-0.03415,0.995609,0.138217,0.130033
+usdinr_log_return,-0.03415,1.0,0.059551,-0.314042,-0.317403
+brent_inr_log_return,0.995609,0.059551,1.0,0.108639,0.10015
+nifty50_tri_log_return,0.138217,-0.314042,0.108639,1.0,0.978303
+nifty500_tri_log_return,0.130033,-0.317403,0.10015,0.978303,1.0

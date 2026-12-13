@@ -1,4 +1,4 @@
-"""Automated reproducibility and acceptance test suite for the Day 2 pipeline."""
+"""Automated reproducibility and acceptance test suite for Day 2, Day 3, and Day 4 pipelines."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from src.analyse_returns import run_analysis_pipeline
 from src.build_dataset import run_pipeline
 from src.build_returns import run_return_pipeline
 from src.load_raw import STUDY_END, STUDY_START, get_project_root
@@ -35,6 +36,20 @@ EXPECTED_RETURN_FILES = [
     "reports/data_quality/return_construction_summary.csv",
 ]
 
+EXPECTED_ANALYSIS_FILES = [
+    "reports/analysis/daily_correlation_matrix.csv",
+    "reports/analysis/weekly_correlation_matrix.csv",
+    "reports/analysis/monthly_correlation_matrix.csv",
+    "reports/analysis/annual_correlation_matrix.csv",
+    "reports/analysis/correlation_sample_counts.csv",
+    "reports/analysis/rolling_correlations.csv",
+    "reports/analysis/lead_lag_correlations.csv",
+    "reports/analysis/regime_classification.csv",
+    "reports/analysis/regime_comparison.csv",
+    "reports/analysis/sensitivity_regression_results.csv",
+    "reports/analysis/regression_diagnostics.csv",
+]
+
 EXPECTED_RAW_FILES = [
     "data/raw/RBRTEd.xls",
     "data/raw/BankWise.xls",
@@ -53,7 +68,8 @@ def verify_reproducibility() -> None:
         assert (root / rel).exists(), f"Missing required raw path: {rel}"
 
     # 2. Verify all expected outputs exist in workspace
-    for rel in EXPECTED_OUTPUT_FILES + EXPECTED_RETURN_FILES:
+    all_expected = EXPECTED_OUTPUT_FILES + EXPECTED_RETURN_FILES + EXPECTED_ANALYSIS_FILES
+    for rel in all_expected:
         assert (root / rel).exists(), f"Missing workspace output: {rel}"
 
     # 3. Clean-room reproducibility run in temp directory
@@ -61,8 +77,9 @@ def verify_reproducibility() -> None:
         tmp_path = Path(tmp)
         run_pipeline(project_root=root, output_root=tmp_path)
         run_return_pipeline(project_root=tmp_path, output_root=tmp_path)
+        run_analysis_pipeline(project_root=tmp_path, output_root=tmp_path)
 
-        for rel in EXPECTED_OUTPUT_FILES + EXPECTED_RETURN_FILES:
+        for rel in all_expected:
             df_live = pd.read_csv(root / rel, dtype={"period": str, "prev_period": str})
             df_repro = pd.read_csv(tmp_path / rel, dtype={"period": str, "prev_period": str})
             pd.testing.assert_frame_equal(df_live, df_repro, check_exact=False, rtol=1e-12, atol=1e-12)
@@ -115,16 +132,44 @@ def verify_reproducibility() -> None:
     assert annual_ret["date"].iloc[0] == pd.Timestamp("2018-03-28")
     assert annual_ret["date"].iloc[-1] == pd.Timestamp("2026-03-30")
 
-    # 6. Verify documentation references existing files
+    # 6. Validate Day 4 session-continuous rolling correlation invariants
+    roll_df = pd.read_csv(
+        root / "reports/analysis/rolling_correlations.csv",
+        parse_dates=["date", "win60_start_date", "win180_start_date"],
+        dtype={
+            "win60_start_nse_session_index": "Int64",
+            "win60_nse_session_span": "Int64",
+            "win180_start_nse_session_index": "Int64",
+            "win180_nse_session_span": "Int64",
+        },
+    )
+    assert len(roll_df) == 2477
+    assert int(roll_df["win60_is_valid"].sum()) == 72
+    assert int(roll_df["win180_is_valid"].sum()) == 0
+    assert (roll_df.loc[roll_df["win60_is_valid"], "win60_nse_session_span"] == 60).all()
+
+    ll_df = pd.read_csv(root / "reports/analysis/lead_lag_correlations.csv")
+    reg_df = pd.read_csv(root / "reports/analysis/sensitivity_regression_results.csv")
+    assert len(ll_df) == 246
+    assert int(ll_df[(ll_df["pair_name"] == "brent_usd_vs_nifty50") & (ll_df["lag_k"] == 0)]["n_pairs"].iloc[0]) == 2265
+    assert int(ll_df[(ll_df["pair_name"] == "brent_usd_vs_nifty50") & (ll_df["lag_k"] == 1)]["n_pairs"].iloc[0]) == 2164
+    assert int(ll_df[(ll_df["pair_name"] == "brent_usd_vs_nifty50") & (ll_df["lag_k"] == 20)]["n_pairs"].iloc[0]) == 2056
+    assert (reg_df["n_obs"] == 2265).all() and len(reg_df["model_id"].unique()) == 6
+
+    # 7. Verify documentation references existing files
     for doc_rel in [
         "README.md",
         "docs/data_consolidation_methodology.md",
         "docs/return_construction_methodology.md",
+        "docs/analysis_methodology.md",
         "docs/data_dictionary.md",
     ]:
         assert (root / doc_rel).exists(), f"Missing documentation file: {doc_rel}"
 
-    print("ALL ACCEPTANCE & CLEAN-ROOM REPRODUCIBILITY CHECKS PASSED (17/17 CSVs matched identically).")
+    print(
+        f"ALL ACCEPTANCE & CLEAN-ROOM REPRODUCIBILITY CHECKS PASSED "
+        f"({len(all_expected)}/{len(all_expected)} CSVs matched identically)."
+    )
 
 
 if __name__ == "__main__":
