@@ -1,0 +1,2 @@
+study_period_start,study_period_end,rbi_observations,fbil_observations,dates_supplied_by_rbi,dates_supplied_by_fbil,overlapping_dates,overlapping_dates_with_different_rates,final_unique_date_count,fx_min_date,fx_max_date
+2016-04-01,2026-03-31,1509,1307,1509,907,400,0,2416,2016-04-04,2026-03-30

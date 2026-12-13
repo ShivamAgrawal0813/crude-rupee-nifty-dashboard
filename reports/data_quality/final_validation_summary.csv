@@ -1,0 +1,6 @@
+dataset,raw_rows,raw_min_date,raw_max_date,outside_before_2016_04_01,outside_after_2026_03_31,total_outside_study_period,study_rows,study_min_date,study_max_date,date_dtype,value_dtype,missing_essential_fields,duplicate_dates,duplicate_date_currency_pairs,non_positive_values,study_min_value,study_max_value
+Brent Crude (EIA),9147,1987-05-20,2026-12-08,6433,175,6608,2539,2016-04-01,2026-03-31,datetime64[us],float64,0,0,0,0,9.12,133.18
+USD/INR (RBI),4148,2006-01-02,2026-12-01,2476,163,2639,1509,2016-04-04,2026-03-30,datetime64[us],float64,0,0,0,0,63.3482,94.6543
+USD/INR (FBIL),1307,2018-07-10,2023-12-01,0,0,0,1307,2018-07-10,2023-12-01,datetime64[us],float64,0,0,0,0,68.2978,83.3926
+Nifty 50 TRI (NSE),2477,2016-04-01,2026-03-30,0,0,0,2477,2016-04-01,2026-03-30,datetime64[us],float64,0,0,0,0,10069.36,39632.99
+Nifty 500 TRI (NSE),2477,2016-04-01,2026-03-30,0,0,0,2477,2016-04-01,2026-03-30,datetime64[us],float64,0,0,0,0,9064.79,38658.58

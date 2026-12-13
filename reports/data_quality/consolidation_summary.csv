@@ -1,0 +1,10 @@
+dataset_name,value_column,observation_count,min_date,max_date,missing_values,duplicate_dates,min_value,max_value,dates_excluded_by_inner_join
+cleaned_brent,brent_usd,2539,2016-04-01,2026-03-31,0,0,9.12,133.18,172
+cleaned_usdinr,usdinr,2416,2016-04-04,2026-03-30,0,0,63.3482,94.6543,49
+cleaned_nifty50,nifty50_tri,2477,2016-04-01,2026-03-30,0,0,10069.36,39632.99,110
+cleaned_nifty500,nifty500_tri,2477,2016-04-01,2026-03-30,0,0,9064.79,38658.58,110
+matched_price_dataset (brent_usd),brent_usd,2367,2016-04-04,2026-03-30,0,0,9.12,133.18,0
+matched_price_dataset (usdinr),usdinr,2367,2016-04-04,2026-03-30,0,0,63.3482,94.6543,0
+matched_price_dataset (brent_inr),brent_inr,2367,2016-04-04,2026-03-30,0,0,699.0626,11536.4661,0
+matched_price_dataset (nifty50_tri),nifty50_tri,2367,2016-04-04,2026-03-30,0,0,10069.36,39632.99,0
+matched_price_dataset (nifty500_tri),nifty500_tri,2367,2016-04-04,2026-03-30,0,0,9064.79,38658.58,0

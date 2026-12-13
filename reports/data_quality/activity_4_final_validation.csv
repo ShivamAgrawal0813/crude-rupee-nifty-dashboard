@@ -1,0 +1,11 @@
+dataset_name,row_count,min_date,max_date,missing_values,duplicate_dates,validation_status,notes
+cleaned_brent.csv,2539,2016-04-01,2026-03-31,0,0,PASS,"2,539 Brent USD/bbl rows (EIA RBRTEd.xls)"
+cleaned_usdinr.csv,2416,2016-04-04,2026-03-30,0,0,PASS,"2,416 FX rows (1,509 RBI + 907 FBIL bridge)"
+cleaned_nifty50.csv,2477,2016-04-01,2026-03-30,0,0,PASS,"2,477 NSE trading sessions (10 yearly TRI CSVs)"
+cleaned_nifty500.csv,2477,2016-04-01,2026-03-30,0,0,PASS,"2,477 NSE trading sessions (10 yearly TRI CSVs)"
+matched_price_dataset.csv,2367,2016-04-04,2026-03-30,0,0,PASS,Strict 4-way inner join with derived brent_inr
+nse_session_calendar.csv,2477,2016-04-01,2026-03-30,0,0,PASS,Sequential NSE session index 0..2476
+matched_price_dataset_with_session_index.csv,2367,2016-04-04,2026-03-30,0,0,PASS,Matched prices mapped to NSE session index
+crude_rupee_nifty_compiled.csv,2367,2016-04-04,2026-03-30,0,0,PASS,Final analysis-ready compiled price dataset in data/processed/
+consolidation_summary.csv,9,2016-04-01,2026-03-31,0,0,PASS,9 summary rows covering cleaned sources and matched dataset columns
+matched_dataset_session_gaps.csv,101,2016-04-07,2026-03-20,0,0,PASS,"101 intervals with nse_session_gap > 1 (93 gap=2, 8 gap=3; 109 interior missing NSE sessions)"

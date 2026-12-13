@@ -1,0 +1,11 @@
+date,day_of_week,in_nifty50,in_nifty500,nifty50_tri,nifty500_tri,in_brent,in_rbi_fx,in_fbil_fx,in_combined_fx,note
+2016-10-30,Sunday,True,True,11628.32,10838.16,False,False,False,False,Special NSE weekend trading session (valid equity observation; international oil & FX reference markets closed).
+2019-10-27,Sunday,True,True,16315.17,14221.03,False,False,False,False,Special NSE weekend trading session (valid equity observation; international oil & FX reference markets closed).
+2020-02-01,Saturday,True,True,16369.0,14421.13,False,False,False,False,Special NSE weekend trading session (valid equity observation; international oil & FX reference markets closed).
+2020-11-14,Saturday,True,True,18124.93,15830.35,False,False,False,False,Special NSE weekend trading session (valid equity observation; international oil & FX reference markets closed).
+2023-11-12,Sunday,True,True,28686.47,27170.84,False,False,False,False,Special NSE weekend trading session (valid equity observation; international oil & FX reference markets closed).
+2024-01-20,Saturday,True,True,31712.86,30696.16,False,False,False,False,Special NSE weekend trading session (valid equity observation; international oil & FX reference markets closed).
+2024-03-02,Saturday,True,True,32942.63,32018.73,False,False,False,False,Special NSE weekend trading session (valid equity observation; international oil & FX reference markets closed).
+2024-05-18,Saturday,True,True,33190.97,33199.1,False,False,False,False,Special NSE weekend trading session (valid equity observation; international oil & FX reference markets closed).
+2025-02-01,Saturday,True,True,34958.89,34132.24,False,False,False,False,Special NSE weekend trading session (valid equity observation; international oil & FX reference markets closed).
+2026-02-01,Sunday,True,True,37392.92,36106.27,False,False,False,False,Special NSE weekend trading session (valid equity observation; international oil & FX reference markets closed).
