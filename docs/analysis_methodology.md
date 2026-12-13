@@ -52,7 +52,7 @@ All regimes for date `t` are classified strictly using pre-`t` data (`[t-20..t-1
 - **Primary Bivariate OLS (`M1`–`M4`, `n=2,265`):** `Equity_Return = alpha + beta * Crude_Return + error` for `Nifty 50` and `Nifty 500` against `Brent USD` (`M1`, `M3`) and `Brent INR` (`M2`, `M4`).
 - **Supplementary Multivariate Decomposition (`M5`–`M6`):** `Equity_Return = alpha + beta1 * Brent_USD_Return + beta2 * USDINR_Return + error`. Because `brent_inr_log_return = brent_usd_log_return + usdinr_log_return` identically, `Brent INR` cannot enter simultaneously with both components.
 - **Sample Continuity & Complete-Case Parity:** All six OLS models (`M1`–`M6`) are estimated on the exact same `n = 2,265` unit-gap single-session daily return observations (`2016-04-05` to `2026-03-30`, excluding `1` initial anchor + `101` multi-session intervals). Row-ordered residual serial correlation diagnostics (Durbin-Watson, Ljung-Box $Q(10)$) and Newey-West HAC SEs operate over ordered valid daily-return rows without inserting synthetic gap rows.
-- **Robust Inference & Diagnostics:** Daily financial return residuals reject normality (Jarque-Bera `p < 1e-6`, excess kurtosis `18`–`23`), homoskedasticity (Breusch-Pagan `p < 1e-6`), and zero autocorrelation (Ljung-Box Q(10) `p <= 0.010`), so conventional OLS SEs, HC3 heteroskedasticity-robust SEs, and Newey-West HAC (`maxlags=5`) SEs are all reported.
+- **Robust Inference & Diagnostics:** Daily financial return residuals reject normality (Jarque-Bera `p < 1e-6`, excess kurtosis `18`–`23`), homoskedasticity (Breusch-Pagan `p < 1e-6`), and zero autocorrelation (Ljung-Box Q(10) `p <= 0.0103`), so conventional OLS SEs, HC3 heteroskedasticity-robust SEs, and Newey-West HAC (`maxlags=5`) SEs are all reported.
 
 ---
 

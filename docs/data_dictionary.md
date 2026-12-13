@@ -37,6 +37,12 @@
 | `reports/data_quality/return_construction_summary.csv` | Return Construction Summary | 20 | 12 | `2016-04-05` to `2026-03-30` |
 | `reports/data_quality/final_validation_summary.csv` | Pre-Cleaning Raw Audit Summary | 5 | 18 | Raw & study window |
 | `reports/data_quality/fx_source_construction_audit.csv` | RBI + FBIL Bridge Audit | 1 | 11 | `2016-04-01` to `2026-03-31` |
+| `reports/data_quality/cross_source_coverage_summary.csv` | Calendar Coverage Summary (`03`) | 6 | 7 | Full raw & `2016-04-01`+ |
+| `reports/data_quality/cross_source_date_comparison.csv` | Pairwise Date Intersections (`03`) | 12 | 10 | `2016-04-01`+ & shared NSE |
+| `reports/data_quality/cross_source_calendar_gaps.csv` | Source Calendar Gaps `> 4` Days (`03`) | 46 | 8 | `2016-04-01`+ |
+| `reports/data_quality/nse_weekend_sessions.csv` | Special NSE Weekend Trading Dates (`03`) | 10 | 11 | `2016-10-30` to `2026-02-01` |
+| `reports/data_quality/outlier_summary.csv` | `3 × IQR` Return Screening Summary (`04`) | 4 | 18 | `2016-04-01` to `2026-03-31` |
+| `reports/data_quality/outlier_flags.csv` | `3 × IQR` Flagged Daily Returns (`04`) | 99 | 12 | `2016-04-01` to `2026-03-31` |
 | `reports/analysis/*_correlation_matrix.csv` *(4 files)* | 5×5 Pearson Correlation Matrices | 5 | 6 | Daily, Weekly, Monthly, Annual |
 | `reports/analysis/correlation_sample_counts.csv` | Pairwise Correlations, CIs & Counts | 40 | 12 | All 4 return frequencies |
 | `reports/analysis/rolling_correlations.csv` | Session-Continuous 60/180 Rolling Corr. | 2,477 | 23 | `2016-04-01` to `2026-03-30` |
@@ -45,6 +51,9 @@
 | `reports/analysis/regime_comparison.csv` | Regime Correlation & Bootstrap Tests | 18 | 29 | Crude, Rupee, Volatility regimes |
 | `reports/analysis/sensitivity_regression_results.csv` | OLS, HC3 & HAC Regression Estimates | 14 | 23 | Models `M1`–`M6` (`n = 2,265`) |
 | `reports/analysis/regression_diagnostics.csv` | Residual & Heteroskedasticity Tests | 6 | 21 | Models `M1`–`M6` (`n = 2,265`) |
+| `reports/analysis/event_research_shortlist.csv` | Day 5 Shortlisted Event Periods | 9 | 8 | `2017-05-12` to `2026-03-30` |
+| `reports/analysis/verified_event_timeline.csv` | Verified Historical Event Timeline | 24 | 15 | `2017-05-25` to `2026-03-11` |
+| `reports/analysis/event_research_sources.csv` | Verified Source Register (`SRC-01`–`30`) | 30 | 7 | `2017-05-25` to `2026-04-07` |
 
 ---
 
@@ -136,6 +145,7 @@ Summarizes return counts, exclusions, and extremes for all 4 frequencies × 5 se
 - **`consolidation_summary.csv` (`9` rows × `10` cols):** Compares cleaned sources vs. matched columns via `dataset_name`, `value_column`, `observation_count`, `min_date`, `max_date`, `missing_values`, `duplicate_dates`, `min_value`, `max_value`, and `dates_excluded_by_inner_join`.
 - **`final_validation_summary.csv` (`5` rows × `18` cols):** Records raw vs. `[2016-04-01, 2026-03-31]` validation checks (`04_final_validation_outlier_audit.ipynb`): `dataset`, `raw_rows`, `raw_min_date`, `raw_max_date`, `outside_before_2016_04_01`, `outside_after_2026_03_31`, `total_outside_study_period`, `study_rows`, `study_min_date`, `study_max_date`, `date_dtype`, `value_dtype`, `missing_essential_fields`, `duplicate_dates`, `duplicate_date_currency_pairs`, `non_positive_values`, `study_min_value`, `study_max_value`.
 - **`fx_source_construction_audit.csv` (`1` row × `11` cols):** Verifies FX bridge counts inside `[2016-04-01, 2026-03-31]`: `study_period_start` (`2016-04-01`), `study_period_end` (`2026-03-31`), `rbi_observations` (`1509`), `fbil_observations` (`1307`), `dates_supplied_by_rbi` (`1509`), `dates_supplied_by_fbil` (`907`), `overlapping_dates` (`400`), `overlapping_dates_with_different_rates` (`0`), `final_unique_date_count` (`2416`), `fx_min_date` (`2016-04-04`), `fx_max_date` (`2026-03-30`).
+- **Exploratory audit reports (`03_cross_source_calendar_audit.ipynb` & `04_final_validation_outlier_audit.ipynb`):** `cross_source_coverage_summary.csv` (`6` rows), `cross_source_date_comparison.csv` (`12` rows), `cross_source_calendar_gaps.csv` (`46` rows), `nse_weekend_sessions.csv` (`10` rows), `outlier_summary.csv` (`4` rows), and `outlier_flags.csv` (`99` rows) provide diagnostic support for calendar-alignment and outlier-retention decisions.
 
 ---
 
@@ -153,6 +163,9 @@ Generated deterministically by `src/analyse_returns.py` from `data/processed/*_r
 | `regime_comparison.csv` | `regime_dimension`, `pair_name`, `n_a`, `r_a`, `n_b`, `r_b`, `diff_r_a_minus_b`, `fisher_z_p_value`, `block_boot_ci_95_low`, `block_boot_ci_95_high`, `block_boot_p_value` | `str`, `int64`, `float64` | Compares regime correlations via Fisher-$z$ and 20-session moving-block bootstrap (`2,000` reps, `seed=42`). |
 | `sensitivity_regression_results.csv` | `model_id`, `model_type`, `specification`, `term`, `n_obs`, `r_squared`, `estimate`, `ols_se`, `hc3_se`, `hac_nw5_se`, `*_p_value`, `*_ci_95_*` | `str`, `int64`, `float64` | OLS regressions `M1`–`M4` (bivariate) and `M5`–`M6` (`Brent USD + USD/INR`), `n = 2,265` unit-gap rows. |
 | `regression_diagnostics.csv` | `model_id`, `f_stat`, `residual_skew`, `residual_excess_kurtosis`, `jarque_bera_*`, `durbin_watson_stat`, `ljung_box_q10*`, `breusch_pagan_*`, `diagnostic_notes` | `str`, `float64` | Residual normality, autocorrelation, and heteroskedasticity diagnostics for `M1`–`M6`. |
+| `event_research_shortlist.csv` | `period_start`, `period_end`, `variable_relationship`, `observed_statistical_pattern`, `supporting_metric`, `reason_for_research`, `research_priority`, `research_question` | Date/`str` | `9` statistical periods shortlisted from Day 4 metrics for historical verification. |
+| `verified_event_timeline.csv` | `event_date`, `publication_date`, `event_title`, `event_category`, `country_or_region`, `event_description`, `relevant_variables`, `potential_market_channel`, `related_research_period`, `verification_status`, `primary_source_*`, `corroborating_source_*`, `verification_notes` | Date/`str` | `24` verified macro, oil, FX, and geopolitical events (`21` primary official, `3` corroborated secondary). |
+| `event_research_sources.csv` | `source_id`, `source_name`, `source_type`, `source_url`, `publication_date`, `events_supported`, `source_reliability_notes` | Date/`str` | `30` live-verified canonical `https://` URLs supporting the verified event timeline. |
 
 ---
 

@@ -5,8 +5,8 @@ Academic financial-data project preparing and transforming daily Brent crude spo
 - **Study Period:** `2016-04-01` to `2026-03-31` *(effective matched window: `2016-04-04` to `2026-03-30`; latest NSE observation: `2026-03-30`)*
 - **Compiled Price Dataset:** [`data/processed/crude_rupee_nifty_compiled.csv`](data/processed/crude_rupee_nifty_compiled.csv) (`2,367` matched rows × `8` columns)
 - **Return Datasets:** `daily_returns.csv` (`2,265` rows), `weekly_returns.csv` (`520` rows), `monthly_returns.csv` (`119` rows), `annual_returns.csv` (`9` Indian FY rows) in `data/processed/`
-- **Analysis Reports:** `11` statistical tables (`reports/analysis/*.csv`) covering correlations, rolling windows, lead-lag, regimes, and OLS sensitivity
-- **Documentation:** [`docs/data_consolidation_methodology.md`](docs/data_consolidation_methodology.md) | [`docs/return_construction_methodology.md`](docs/return_construction_methodology.md) | [`docs/analysis_methodology.md`](docs/analysis_methodology.md) | [`docs/data_dictionary.md`](docs/data_dictionary.md)
+- **Analysis & Insight Deliverables:** `14` CSV tables (`reports/analysis/*.csv`) plus the executive brief [`reports/analysis/one_page_insight_brief.md`](reports/analysis/one_page_insight_brief.md)
+- **Documentation:** [`docs/data_consolidation_methodology.md`](docs/data_consolidation_methodology.md) | [`docs/return_construction_methodology.md`](docs/return_construction_methodology.md) | [`docs/analysis_methodology.md`](docs/analysis_methodology.md) | [`docs/data_dictionary.md`](docs/data_dictionary.md) | [`docs/event_research_plan.md`](docs/event_research_plan.md) | [`docs/ai_usage_note.md`](docs/ai_usage_note.md)
 
 ### Main Analytical Questions
 1. How do Brent crude (USD and INR) and USD/INR returns correlate with Nifty 50 TRI and Nifty 500 TRI across daily, weekly, monthly, and Indian financial-year horizons?
@@ -43,11 +43,12 @@ crude-rupee-nifty-dashboard/
 │
 ├── notebooks/                # Audit, consolidation, return, and analysis notebooks (01 through 07)
 ├── src/                      # Reusable raw readers, pipelines, analysis, and reproducibility verifier
-├── dashboard/                # Empty placeholder reserved for upcoming Streamlit dashboard
+├── dashboard/                # Interactive Streamlit + Plotly financial research dashboard
 ├── reports/
 │   ├── data_quality/         # Coverage, calendar, outlier, gap, and validation CSVs (13 CSVs)
-│   └── analysis/             # Correlation, rolling, lead-lag, regime, and OLS reports (11 CSVs)
-├── docs/                     # Methodology docs and data dictionary
+│   ├── analysis/             # Correlation, rolling, lead-lag, regime, OLS, event CSVs (14) + insight brief
+│   └── final_submission_*    # Final submission, documentation, and dashboard validation reports
+├── docs/                     # Consolidation, return, analysis, AI usage docs & data dictionary
 ├── requirements.txt          # Pinned Python dependencies
 ├── README.md
 └── .gitignore
@@ -89,6 +90,18 @@ Run from the repository root using `.venv`:
 .\.venv\Scripts\python.exe -m src.verify_reproducibility
 ```
 
+### Interactive Streamlit Dashboard
+
+See [`dashboard/README.md`](dashboard/README.md) and [`reports/dashboard_validation.md`](reports/dashboard_validation.md). Run from the repository root:
+
+```powershell
+# Optional if Streamlit & Plotly are not yet installed in .venv:
+pip install -r dashboard/requirements.txt
+
+# Launch dashboard:
+.\.venv\Scripts\python.exe -m streamlit run dashboard/app.py
+```
+
 ### Option B — Step-by-Step Audit & Transformation Notebooks
 Run notebooks in chronological order from the repository root:
 
@@ -109,3 +122,12 @@ Run notebooks in chronological order from the repository root:
 - **Consecutive-session daily returns (`2,265` rows):** Excludes `1` base anchor row and `101` multi-session intervals (`nse_session_gap > 1`), which are logged in [`reports/data_quality/daily_excluded_multigap_intervals.csv`](reports/data_quality/daily_excluded_multigap_intervals.csv).
 - **Period-end & FY conventions:** Weekly (`W-FRI`) excludes the incomplete 1-observation trailing week (`2026-03-30`); annual (`Y-MAR`) uses `FY 2016-17` (`2017-03-31`) as the anchor and yields `9` returns (`FY 2017-18` through `FY 2025-26`, ending on actual observation `2026-03-30`).
 - **Derived `brent_inr` proxy & retained outliers:** `brent_inr` pairs `1:30 PM` IST FX with European Brent spot prices (not a synchronized domestic contract), and all `99` `3 × IQR` statistical outliers remain unmodified.
+
+---
+
+## 6. Key Empirical Findings & Submission Deliverables
+
+- **USD/INR vs. Equities:** Negative across daily (`-0.3140` Nifty 50 / `-0.3174` Nifty 500), weekly (`-0.3402` / `-0.3355`), and monthly (`-0.5317` / `-0.5319`) horizons, and consistently negative (`-0.6926` to `-0.2065`) across all `72` discontinuous `60`-session rolling windows (**zero** valid `180`-session windows exist).
+- **Brent USD vs. Brent INR:** Full-sample Brent USD equity correlations (`+0.1382` daily, `+0.3574` monthly for Nifty 50) are weaker in INR terms (`+0.1086` daily, `+0.3109` monthly) and flip sign across rolling windows (`-0.1473` to `+0.3725`) and shocks.
+- **Nifty 50 vs. Nifty 500:** Large-cap and broader-market indices behave almost identically (`r >= 0.976` across all frequencies) with closely aligned regression sensitivities (`M1`/`M3` and `M5`/`M6`).
+- **Lead-Lag, Regimes & Committee Takeaway:** Lagged correlations (`k = +1..+20`) are negligible (`|r| <= 0.0800`). See [`reports/analysis/one_page_insight_brief.md`](reports/analysis/one_page_insight_brief.md) and [`reports/analysis/verified_event_timeline.csv`](reports/analysis/verified_event_timeline.csv) for full evidence, shock scenarios, and [`reports/final_submission_audit.md`](reports/final_submission_audit.md) for the complete submission audit.
