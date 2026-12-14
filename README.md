@@ -1,6 +1,8 @@
 # Crude, Rupee and Nifty Correlation Dashboard
 
-Academic financial-data project preparing and transforming daily Brent crude spot prices, USD/INR reference exchange rates, and Nifty 50 / Nifty 500 Total Returns Indices (TRI) for correlation analysis in Python and Streamlit.
+10-Minute Dashboard Presentation: [Watch Presentation](https://drive.google.com/file/d/1OYW1eA1tMya_iXxaikrctoPn7WPUa9Ri/view?usp=drive_link)
+
+Financial-data project preparing and transforming daily Brent crude spot prices, USD/INR reference exchange rates, and Nifty 50 / Nifty 500 Total Returns Indices (TRI) for correlation analysis in Python and Streamlit.
 
 - **Study Period:** 01 Apr 2016 to 31 Mar 2026 *(matched window: `2016-04-04` to `2026-03-30`; latest NSE close: 30 Mar 2026)*
 - **Compiled Price Dataset:** [`data/processed/crude_rupee_nifty_compiled.csv`](data/processed/crude_rupee_nifty_compiled.csv) (`2,367` matched rows × `8` columns)
